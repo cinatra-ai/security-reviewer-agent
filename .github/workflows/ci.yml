@@ -120,7 +120,7 @@ jobs:
             echo "Skipping standalone tests (host-internal @cinatra-ai/* peers — the cinatra monorepo runs these)."
             exit 0
           fi
-          corepack pnpm test --if-present
+          corepack pnpm --if-present test
 
       - name: Pack (dry run)
         # Validates package shape + publish payload without resolving peers.
