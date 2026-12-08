@@ -15,6 +15,7 @@
     "roles": [
       "agent-security-reviewer"
     ],
+    "newAgentReview": { "lane": "security-reviewer" },
     "consumes": [],
     "packageType": "agent",
     "manifestVersion": 1,
