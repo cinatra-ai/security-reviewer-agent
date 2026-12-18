@@ -1,6 +1,6 @@
 {
   "name": "@cinatra-ai/security-reviewer-agent",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "Apache-2.0",
   "description": "Advisory security-review helper for /chat agent authoring; surfaces fuzzy risks (prompt injection, scope-bypass, over-broad toolboxes, missing input validation) beyond the deterministic lint. See docs/developer/chat-agent-authoring-review.md.",
   "type": "module",
@@ -12,9 +12,6 @@
     "kind": "agent",
     "displayName": "Security Reviewer Agent",
     "dependencies": [],
-    "roles": [
-      "agent-security-reviewer"
-    ],
     "newAgentReview": { "lane": "security-reviewer" },
     "consumes": [],
     "packageType": "agent",
