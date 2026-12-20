@@ -220,7 +220,8 @@
       "metadata": {
         "cinatra": {
           "riskClass": "read_only",
-          "requiresApproval": false
+          "requiresApproval": false,
+          "tools": []
         }
       }
     },
