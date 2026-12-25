@@ -56,15 +56,59 @@ test("every start input is required or hidden, never both, and every hidden one 
   }
 });
 
-// A step that returns early would leave the files of the proposal unread, for example a script beside a
-// flow that does not parse.
-test("only the last step of the review returns, and the step before it reads the files", () => {
-  const steps = review.data.system
-    .split("## Steps\n")[1]
-    .split("\n## ")[0]
-    .split("\n")
-    .filter((line) => /^\d+\. /.test(line));
-  const returning = steps.filter((line) => /\breturn\b/i.test(line));
-  assert.deepEqual(returning, [steps.at(-1)]);
-  assert.match(steps.at(-2), /^\d+\. Read the files one by one/);
+// The review is a flat list of blocks that all run. A jump from one block to a later one leaves out what stands
+// between them, for example the files beside a flow that does not parse. These tests pin the shape of the prompt
+// text; they do not show what a model makes of it.
+const JUMP_PHRASES = [
+  "go to",
+  "goto",
+  "skip to",
+  "skip the",
+  "jump to",
+  "move on to",
+  "proceed to",
+  "proceed directly",
+  "continue with",
+  "continue at",
+  "stop here",
+  "stop the review",
+  "end the review",
+  "ends the review",
+  "early return",
+];
+const [preamble, ...sections] = review.data.system.split("## Checks\n")[1].split("\n## ")[0].split(/^### /m);
+const blocks = sections.map((section) => {
+  const [title, ...body] = section.split("\n");
+  return { title, body: body.join("\n") };
+});
+const block = (title) => blocks.find((b) => b.title === title)?.body ?? "";
+
+test("the prompt holds no jump phrase and no step number, and no block before the result returns", () => {
+  const text = review.data.system.toLowerCase();
+  assert.deepEqual(JUMP_PHRASES.filter((phrase) => text.includes(phrase)), []);
+  assert.doesNotMatch(text, /\bstep \d/);
+  const returning = blocks.filter((b) => /\breturn/i.test(b.body)).map((b) => b.title);
+  assert.deepEqual(returning, ["D. Result"]);
+});
+
+test("the four blocks stand once each in the fixed order, and the text above them says that all run", () => {
+  assert.deepEqual(
+    blocks.map((b) => b.title),
+    ["A. Kind consistency", "B. Agent flow", "C. Files", "D. Result"],
+  );
+  assert.match(preamble, /All blocks run for every proposal, in the order below\./);
+  assert.match(preamble, /no outcome of one block cancels another/);
+});
+
+test("each check block opens with its own condition and names the findings that are its own", () => {
+  assert.match(block("A. Kind consistency").trim(), /^This check always runs, with or without an agent flow\./);
+  assert.match(block("B. Agent flow").trim(), /^If the kind of the request is agent, whatever the manifest says,/);
+  assert.match(block("C. Files").trim(), /^If files are present, whatever the kind and whatever blocks A and B found,/);
+  const codes = blocks.map((b) => [...b.body.matchAll(/"code":"([a-z_]+)"/g)].map((m) => m[1]));
+  assert.deepEqual(codes, [
+    ["unclear_kind"],
+    ["unparseable_oas"],
+    ["files_incomplete", "files_not_handed_over"],
+    [],
+  ]);
 });
