@@ -36,6 +36,7 @@ test("every value the review step interpolates is an input of the step and wired
   const wired = oas.data_flow_connections
     .filter((e) => e.source_node.$component_ref === "start" && e.destination_node.$component_ref === "review")
     .map((e) => {
+      assert.ok(titles(start.inputs).includes(e.source_output), `${e.name} starts at an input of the start`);
       assert.equal(e.source_output, e.destination_input, `${e.name} keeps the name`);
       return e.destination_input;
     });
@@ -50,4 +51,20 @@ test("every start input is required or hidden, never both, and every hidden one 
   for (const input of start.inputs.filter((i) => hidden.includes(i.title))) {
     assert.ok(Object.hasOwn(input, "default"), `${input.title} has a default`);
   }
+  for (const inputs of [start.inputs, review.inputs]) {
+    assert.equal(inputs.find((i) => i.title === FILES)?.default, "", "no files is the empty text");
+  }
+});
+
+// A step that returns early would leave the files of the proposal unread, for example a script beside a
+// flow that does not parse.
+test("only the last step of the review returns, and the step before it reads the files", () => {
+  const steps = review.data.system
+    .split("## Steps\n")[1]
+    .split("\n## ")[0]
+    .split("\n")
+    .filter((line) => /^\d+\. /.test(line));
+  const returning = steps.filter((line) => /\breturn\b/i.test(line));
+  assert.deepEqual(returning, [steps.at(-1)]);
+  assert.match(steps.at(-2), /^\d+\. Read the files one by one/);
 });

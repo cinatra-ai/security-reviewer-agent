@@ -18,5 +18,5 @@ An advisory security-review helper that sits beside the Cinatra chat agent autho
 - Detect missing actor envelope threading — a mutating ApiNode calling `/api/llm-bridge` that omits `agent_run_id`, bypassing `enforceRunAccess`
 - Flag over-broad MCPToolBox permissions where mutating primitives are exposed but the agent's role only requires read-only access
 - Warn on PII (email addresses, phone numbers, account IDs) embedded as literals in `description` or `system` fields
-- Return `{"findings":[]}` when no fuzzy risks are detected; fail gracefully with a `suggestion` finding when `oasJson` is not valid JSON
+- Return `{"findings":[]}` when no fuzzy risks are detected; fail gracefully with a `suggestion` finding when `oasJson` is not valid JSON, and still read the files
 - No credentials or network calls required; the review is a pure reading using the Cinatra LLM bridge
