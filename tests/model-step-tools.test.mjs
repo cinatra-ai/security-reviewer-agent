@@ -9,8 +9,8 @@ const oas = JSON.parse(readFileSync(path.join(root, "cinatra/oas.json"), "utf8")
 const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
 
 // The step's tool offer (cinatra-ai/cinatra#6431). A model step that declares no tool list is offered
-// the whole toolbox at run time. This agent's one model step needs no tool at all: the draft arrives
-// inline as `oasJson` and the answer is a reading of that text. So it declares an EMPTY list, and an
+// the whole toolbox at run time. This agent's one model step needs no tool at all: the proposal
+// arrives inline as `oasJson` and `proposalFiles`, and the answer is a reading of that text. So it declares an EMPTY list, and an
 // empty list means no tool of any kind, the built-in skill tools included.
 //
 // The expected table is explicit: step id -> the exact list. The test does not read the prompt text.

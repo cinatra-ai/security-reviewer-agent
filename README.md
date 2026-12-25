@@ -8,7 +8,8 @@ An advisory security-review helper that sits beside the Cinatra chat agent autho
 
 ## Capabilities
 
-- Accept a draft agent OAS body (`oasJson`, required) plus optional `packageSlug` and `reviewContext` hints; return a `findings` array of `ReviewFinding` objects via the agent output
+- Accept a draft agent OAS body (`oasJson`, required) plus optional `proposalFiles`, `packageSlug` and `reviewContext` hints; return a `findings` array of `ReviewFinding` objects via the agent output
+- Read the files of a proposed artifact type or skill package for data leaving the instance, secrets, network calls, dynamic code, unsafe HTML, file access, and instructions to bypass approval; name file and line
 - Spot prompt-injection openings — untrusted `{{ … }}` interpolations in `system` or `user` fields that lack an explicit trust boundary
 - Flag scope-bypass patterns — instructions in prompts that attempt to skip auth checks, ignore prior instructions, or enter admin mode
 - Catch credential-shaped Jinja variables (`apiKey`, `token`, `secret`, `bearer`, `password`) interpolated into `system` fields, where the design implies a live credential flowing through the prompt
